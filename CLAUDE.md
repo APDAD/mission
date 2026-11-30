@@ -96,6 +96,15 @@ card (Duet reads the "moves" on /api/page/nutridyn and turns each into an email 
 Re-posted tiles still carry "(since YYYY-MM-DD)" so true age stays visible. Triage backup + id map:
 ~/nutridyn-territory/dashboard-feed/triage-2026-11-29/.
 
+## DUET IS THE INTERFACE (Asher's order 2026-11-30: "I'm not going to look at mission control. I'm going to just look at Duet... Duet will now be my interface with the mission control that we built.")
+Asher no longer opens this board. Claude Duet (claude.ai/duet, his Ultra account) reads open tiles every weekday
+via the Supabase connector (select from mission_todos where done = false; LATER tiles only when their first
+"Mon DD" date is due), ranks them by money and deadline, shows at most 7 a day as cards (send card, tel, pay page,
+one-tap answer), and marks a tile done with ONE allowed write: update mission_todos set done=true, done_at=now()
+for a tile he just finished. Consequences for every tile writer: the FIRST SENTENCE is what Duet reads aloud,
+so it must be the whole action; the button goes in the text; a tile Duet cannot turn into one gesture is a
+defect. The board stays the system of record and the loops keep writing tiles; Duet is the reader.
+
 ## THE API (function v6; code retrievable via Supabase get_edge_function)
 Base: $MISSION_API from ~/nutridyn-territory/dashboard-feed/mission.env, header x-pin.
 - /api/todos GET/POST/PATCH/:id/DELETE/:id (POST {text, area: nutridyn|spc|money|life,
