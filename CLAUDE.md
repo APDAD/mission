@@ -88,6 +88,14 @@ Before any substantive session ends its turn:
 The test: if he vanished for a week right now and read only TODAY, would he know everything
 he needs? If no, the turn is not finished.
 
+## THE BUILD CAP: REPEALED (Asher's order 2026-11-30: "Remove this build cap. The reason I got all
+## these tiles is because you're not automated enough to take over those tiles.")
+No cap on builds. The pile is the MACHINE's failure, not a reason to stop building: every tile the
+machine can finish, it finishes; every tile only Asher can do goes in front of him as a Duet send
+card (Duet reads the "moves" on /api/page/nutridyn and turns each into an email card he sends).
+Re-posted tiles still carry "(since YYYY-MM-DD)" so true age stays visible. Triage backup + id map:
+~/nutridyn-territory/dashboard-feed/triage-2026-11-29/.
+
 ## THE API (function v6; code retrievable via Supabase get_edge_function)
 Base: $MISSION_API from ~/nutridyn-territory/dashboard-feed/mission.env, header x-pin.
 - /api/todos GET/POST/PATCH/:id/DELETE/:id (POST {text, area: nutridyn|spc|money|life,
