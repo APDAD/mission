@@ -118,20 +118,14 @@
 
   <div class="card">
     <div class="row">
-      <div class="when">THU NOV 26 &middot; FRI NOV 27</div>
-      <div class="what"><b>Thanksgiving closure, no campus this week</b>
-        <span class="flag soon">Tomorrow</span>
-        <span class="note">Campus is closed Nov 26&ndash;27, so no clubs meet this Thursday. Thu Dec 3 is
-        the last club Thursday with meetings posted this quarter; finals and the Dec graduation
-        follow, then winter break Dec 19 to Jan 11.</span></div>
-    </div>
-    <div class="row">
       <div class="when">THU DEC 3<span class="d">11:00</span></div>
       <div class="what"><b>Functional Health Club, last meeting of the quarter</b>
-        <span class="note">Week 9. Finals run Dec 14&ndash;18 and the fall class graduates Fri Dec 18,
-        so this is the last club Thursday before every Georgia chiropractic licence closes its CE cycle
-        on <b>Dec 31, 2026</b>. Life University's published 2026&ndash;27 calendar still carries no
-        nutrition CE; Postgrad questions go to <b>Postgrad@life.edu</b>.</span></div>
+        <span class="flag soon">Tomorrow</span>
+        <span class="note">Week 9 and the last club Thursday of fall. The club's officers meet that
+        evening to plan winter quarter, so winter speaker and lunch dates are best offered this week.
+        Life University's published 2026&ndash;27 calendar still carries no nutrition CE, and every
+        Georgia chiropractic licence closes its CE cycle on <b>Dec 31, 2026</b>; Postgrad questions go
+        to <b>Postgrad@life.edu</b>.</span></div>
     </div>
     <div class="row">
       <div class="when">FRI DEC 11 &middot; DEC 14&ndash;19</div>
@@ -141,11 +135,25 @@
         runs Sat Dec 19 in RCCE 152. Winter break follows until Mon Jan 11.</span></div>
     </div>
     <div class="row">
+      <div class="when">DEC 19 &ndash; JAN 10</div>
+      <div class="what"><b>Winter break, campus dark</b>
+        <span class="note">Three weeks with no classes and no clubs, and university offices are closed
+        for the last two weeks of December. Anything that needs an answer from Advancement or Postgrad
+        should go out before Fri Dec 18. Winter classes begin Mon Jan 11.</span></div>
+    </div>
+    <div class="row">
       <div class="when">THU JAN 14, 2027<span class="d">Week 1</span></div>
       <div class="what"><b>Socrates Cafe tabling, first of four 2027 dates</b>
         <span class="note">Advancement has NutriDyn scheduled to table in Socrates Cafe on Jan 14,
         Apr 8, Jul 15 and Oct 7, 2027. The first three fall on the Thursday of Week 1, which is Club
         Day, the recruiting moment of each quarter. Changes go to <b>Advancement@LIFE.edu</b>.</span></div>
+    </div>
+    <div class="row">
+      <div class="when">WED JAN 27, 2027<span class="d">11:00</span></div>
+      <div class="what"><b>Holistic Lifestyle Club resumes, Wednesdays 11 to 1</b>
+        <span class="note">The club meets every Wednesday from Week 3 of winter quarter and is asking
+        for practising doctors as speakers, on campus and off. Clinic Gateway Celebration for the
+        incoming clinic class is Tue Jan 19.</span></div>
     </div>
   </div>
 
@@ -372,7 +380,7 @@
   // This page went stale once (it showed a past date as "Tomorrow" for four days). It now
   // reports its own age so that can never happen quietly again.
   (function () {
-    var SWEPT = '2026-11-25';
+    var SWEPT = '2026-12-02';
     var days = Math.floor((Date.now() - new Date(SWEPT + 'T12:00:00').getTime()) / 86400000);
     if (days < 8) return;
     var b = document.createElement('div');
