@@ -4,131 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Practice year in review demo</title>
-<meta name="claude:search" content="A tap-through year in review for a sample wellness practice, built as a demo with made-up numbers. The viewer taps or swipes through eight dark, cinematic screens, each with one big animated number, a chart, or badges that light up, ending in a summary card with a button to book a review. Similar to a yearly recap or wrapped story.">
+<meta name="claude:search" content="A tap-through year in review for a sample wellness practice, built as a demo with made-up numbers. The viewer rides a moving road up to the practice building, then taps or swipes through eight dark screens with one big animated number, a chart, product bottles or badges on each, ending in a white summary card with buttons to open the full report and book a review. Charcoal, white and coral. Similar to a yearly recap or wrapped story.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* layout: one phone-wide stage, eight full-height snap screens, one idea per screen */
-  --night:#0B1512;      /* stage background, green-biased black */
-  --deep:#12261F;       /* raised surfaces */
-  --line:#24423A;       /* hairlines, unlit marks */
-  --ivory:#F1EFE8;      /* primary text */
-  --mist:#9DB0A8;       /* secondary text */
-  --green:#2BC492;      /* the practice's own marks */
-  --gold:#EF9F27;       /* earned things only: badges, rank, deadline */
-  --display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* layout: one phone-wide stage. A world layer (road + the practice building) sits behind
+     eight snap screens and moves its camera as the screens change. One idea per screen. */
+  --night:#1B1B1B;      /* stage */
+  --deep:#272727;       /* raised surfaces */
+  --line:#454545;       /* hairlines, unlit marks */
+  --white:#FFFFFF;      /* primary text, the bottle white */
+  --mist:#B4B4B4;       /* secondary text */
+  --ink:#333333;        /* text on white */
+  --coral:#FF5C39;      /* the one accent: their marks, their wins */
+  --font:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{background:#050A08;color:var(--ivory);font-family:var(--body);display:flex;justify-content:center;overflow:hidden}
+body{background:#0E0E0E;color:var(--white);font-family:var(--font);display:flex;justify-content:center;overflow:hidden}
 .stage{position:relative;width:100%;max-width:460px;height:100%;background:var(--night);overflow:hidden}
-.glow{position:absolute;inset:-20% -40% auto -40%;height:70%;background:radial-gradient(closest-side,rgba(43,196,146,.20),transparent 70%);pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(8%,10%) scale(1.15)}}
 
+/* ---------- the world: sky, road, building ---------- */
+.world{position:absolute;inset:0;--h:46%;--sc:.36;--op:1;--road:1;pointer-events:none}
+.world[data-s="1"]{--h:15%;--sc:1;--road:.3}
+.world[data-s="2"]{--h:15%;--sc:1;--op:0;--road:0}
+.world[data-s="3"]{--h:14%;--sc:.72;--road:.3}
+.world[data-s="4"]{--h:15%;--sc:1;--op:0;--road:0}
+.world[data-s="5"]{--h:14%;--sc:.8;--road:.3}
+.world[data-s="6"]{--h:14%;--sc:.8;--op:.22;--road:.15}
+.world[data-s="7"]{--h:14%;--sc:.8;--op:0;--road:.08}
+.halo{position:absolute;left:-30%;right:-30%;bottom:var(--h);height:46%;transform:translateY(50%);background:radial-gradient(closest-side,rgba(255,92,57,.30),transparent 70%);opacity:var(--op);transition:bottom 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--h);overflow:hidden;perspective:230px;perspective-origin:50% 0;background:linear-gradient(#232323,#141414);border-top:1px solid #3a3a3a;transition:height 1.1s cubic-bezier(.3,.7,.2,1)}
+.road{position:absolute;left:50%;bottom:0;width:230px;height:900px;margin-left:-115px;transform-origin:50% 100%;transform:rotateX(74deg);opacity:var(--road);transition:opacity .9s;
+  background:
+    linear-gradient(90deg,transparent calc(50% - 4px),var(--coral) calc(50% - 4px),var(--coral) calc(50% + 4px),transparent calc(50% + 4px)) 0 0/100% 140px repeat-y,
+    #2b2b2b;
+  border-left:4px solid #6a6a6a;border-right:4px solid #6a6a6a;
+  -webkit-mask:repeating-linear-gradient(#000 0 70px,rgba(0,0,0,.999) 70px 140px);
+}
+.road::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#2b2b2b 0 60px,transparent 60px 140px);background-size:calc(100% - 0px) 140px;-webkit-mask:linear-gradient(90deg,transparent calc(50% - 5px),#000 calc(50% - 5px),#000 calc(50% + 5px),transparent calc(50% + 5px));animation:roll .55s linear infinite}
+@keyframes roll{to{background-position:0 140px}}
+.world:not([data-s="0"]) .road::after{animation-play-state:paused}
+.bld{position:absolute;left:50%;bottom:var(--h);width:300px;margin-left:-150px;transform-origin:50% 100%;transform:scale(var(--sc));opacity:var(--op);transition:bottom 1.1s cubic-bezier(.3,.7,.2,1),transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s}
+.bld svg{display:block;width:100%;height:auto}
+.win{fill:#FFD9A8}
+.world.lit .win{animation:winon .5s both;animation-delay:calc(var(--d)*1ms)}
+@keyframes winon{from{fill:#1c1c1c}}
+.beam{position:absolute;left:50%;bottom:calc(var(--h) + 120px);width:180px;height:230px;margin-left:-90px;background:linear-gradient(to top,rgba(255,92,57,.55),transparent);clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);opacity:0;transition:opacity .9s .3s}
+.world[data-s="3"] .beam{opacity:1}
+
+/* ---------- chrome ---------- */
 .top{position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 16px 0}
 .segs{display:flex;gap:4px}
 .segs i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
-.segs i b{display:block;height:100%;width:0;background:var(--ivory);transition:width .35s}
+.segs i b{display:block;height:100%;width:0;background:var(--white);transition:width .35s}
 .segs i.done b{width:100%}
-.bar{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
-.demo{color:var(--gold);border:1px solid rgba(239,159,39,.45);border-radius:99px;padding:3px 9px;letter-spacing:.06em}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mist);white-space:nowrap}
+.demo{color:var(--coral);border:1px solid rgba(255,92,57,.5);border-radius:99px;padding:3px 9px}
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:0 16px 20px}
+.nav button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(30,30,30,.85);color:var(--white);font-size:20px;cursor:pointer}
+.nav button:disabled{opacity:.25;cursor:default}
+.nav span{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--mist);font-variant-numeric:tabular-nums}
+button:focus-visible{outline:2px solid var(--white);outline-offset:3px}
 
-.reel{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* ---------- screens ---------- */
+.reel{position:relative;z-index:2;display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .reel::-webkit-scrollbar{display:none}
-.s{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:84px 24px 92px;display:flex;flex-direction:column;gap:18px;cursor:pointer;position:relative}
-.s h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,8.4vw,38px);line-height:1.08;text-wrap:balance;color:var(--mist)}
-.s h2 em{font-style:normal;color:var(--ivory)}
-.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
-.big{font-family:var(--display);font-weight:600;font-size:clamp(84px,27vw,124px);line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.unit{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
-.note{font-size:15px;line-height:1.5;color:var(--mist);max-width:34ch}
+.s{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:82px 24px 90px;display:flex;flex-direction:column;gap:16px;cursor:pointer;position:relative}
+.head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+h2{font-weight:500;font-size:clamp(27px,7.6vw,34px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance;color:var(--mist)}
+h2 em{font-style:normal;color:var(--white);font-weight:600}
+.big{font-weight:700;font-size:clamp(84px,26vw,118px);line-height:.92;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.unit{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
+.note{font-size:15px;line-height:1.45;color:var(--mist);max-width:32ch}
 .fill{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.fill.topped{align-items:flex-start}
 .fill svg{max-width:100%;max-height:100%}
-.rise>*{opacity:1;transform:none}
-.s.play .rise>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-.s.play .rise>*:nth-child(2){animation-delay:.12s}
-.s.play .rise>*:nth-child(3){animation-delay:.24s}
-.s.play .rise>*:nth-child(4){animation-delay:.36s}
+.s.play .head>*{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.s.play .head>*:nth-child(2){animation-delay:.12s}
+.s.play .head>*:nth-child(3){animation-delay:.24s}
+.s.play .head>*:nth-child(4){animation-delay:.36s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
-
-/* intro seal */
-.seal{animation:spin 40s linear infinite;transform-origin:50% 50%}
-@keyframes spin{to{transform:rotate(360deg)}}
-.hint{position:absolute;left:0;right:0;bottom:104px;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist);animation:pulse 1.8s ease-in-out infinite}
+.hint{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--white);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-
-/* dots */
-.dots{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;width:100%;align-content:center}
-.dots i{aspect-ratio:1;border-radius:50%;background:var(--green)}
-.s.play .dots i{animation:pop .4s both;animation-delay:calc(var(--d)*1ms)}
-@keyframes pop{from{background:var(--line);transform:scale(.4)}}
 
 /* towers */
 .tw{transform-origin:50% 100%;transform-box:fill-box}
-.s.play .tw{animation:grow 1.3s cubic-bezier(.2,.7,.2,1) both}
+.s.play .tw{animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}
 .s.play .tw.b{animation-delay:.25s}
 @keyframes grow{from{transform:scaleY(0)}}
 
 /* ring */
-.ring{stroke-dasharray:565.5;stroke-dashoffset:33.9}
+.ring{stroke-dasharray:502.6;stroke-dashoffset:30.2}
 .s.play .ring{animation:sweep 1.6s cubic-bezier(.3,.6,.2,1) both}
-@keyframes sweep{from{stroke-dashoffset:565.5}}
+@keyframes sweep{from{stroke-dashoffset:502.6}}
 
-/* bars */
-.bars{display:flex;flex-direction:column;gap:20px;width:100%}
-.row .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:8px}
-.row .lab b{font-family:var(--display);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
-.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
-.track u{display:block;height:100%;border-radius:5px;background:var(--green);width:var(--w)}
-.row:first-child .track u{background:var(--gold)}
-.s.play .track u{animation:wide 1.1s cubic-bezier(.2,.7,.2,1) both}
-.s.play .row:nth-child(2) .track u{animation-delay:.15s}
-.s.play .row:nth-child(3) .track u{animation-delay:.3s}
-@keyframes wide{from{width:0}}
-.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-left:8px}
+/* shelf */
+.shelf{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;width:100%;padding-bottom:14px;border-bottom:3px solid var(--line);box-shadow:0 18px 30px -18px rgba(255,92,57,.55)}
+.shelf figure{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.shelf img{width:auto;height:132px;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.shelf figure.one img{height:164px}
+.shelf b{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.shelf figure.one b{font-size:40px;color:var(--coral)}
+.shelf figcaption{font-size:12px;line-height:1.25;color:var(--mist);min-height:30px}
+.s.play .shelf figure{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.s.play .shelf figure:nth-child(1){animation-delay:.35s}
+.s.play .shelf figure:nth-child(3){animation-delay:.55s}
+.s.play .shelf figure.one{animation-delay:.15s}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--coral)}
 
 /* months */
-.months{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;width:100%}
-.months span{aspect-ratio:1;border-radius:14px;background:rgba(43,196,146,.16);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
+.months span{height:44px;border-radius:10px;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .s.play .months span{animation:lit .45s both;animation-delay:calc(var(--d)*1ms)}
-@keyframes lit{from{background:transparent;border-color:var(--line);color:var(--line);transform:scale(.85)}}
+@keyframes lit{from{background:var(--deep);color:var(--line);transform:scale(.85)}}
 
 /* badges */
-.badges{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
-.badge{background:var(--deep);border:1px solid var(--line);border-radius:18px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:13px;line-height:1.3}
-.badge svg{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(239,159,39,.5))}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.badge{background:rgba(39,39,39,.92);border:1px solid var(--line);border-radius:18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
+.badge svg{width:68px;height:68px;filter:drop-shadow(0 0 14px rgba(255,92,57,.55))}
 .s.play .badge{animation:unlock .7s both;animation-delay:calc(var(--d)*1ms)}
 @keyframes unlock{from{opacity:.25;filter:grayscale(1);transform:scale(.9)}60%{transform:scale(1.06)}}
 
-/* summary */
-.card{background:var(--deep);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
-.grid div span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);margin-bottom:2px}
-.grid div b{font-family:var(--display);font-size:34px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
-.mini{display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
-.mini svg{width:36px;height:36px}
-.cta{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#2A1900;font:600 16px var(--body);cursor:pointer;width:100%}
-.cta:focus-visible,.nav button:focus-visible,.again:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
-.again{background:none;border:0;color:var(--mist);font:500 14px var(--body);min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-.said{font-size:13px;line-height:1.45;color:var(--mist);min-height:38px}
+/* summary: a white card, like the label on the bottle */
+.label{background:#fff;color:var(--ink);border-radius:20px;overflow:hidden}
+.label .in{padding:18px 18px 14px;display:flex;flex-direction:column;gap:14px}
+.label img{height:22px;width:auto;align-self:flex-start}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid span{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#767676;margin-bottom:2px}
+.grid b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.mini{display:flex;gap:8px}
+.mini svg{width:34px;height:34px}
+.band{background:var(--coral);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:9px 18px}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:700 16px var(--font);cursor:pointer;width:100%}
+.cta.two{background:transparent;border:1.5px solid var(--white);min-height:48px;font-weight:600}
+.said{font-size:13px;line-height:1.4;color:var(--mist);min-height:36px}
 .sign{font-size:13px;color:var(--mist)}
-.sign b{color:var(--ivory);font-weight:500}
+.sign b{color:var(--white);font-weight:600}
 
-.nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:0 16px 22px}
-.nav button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(18,38,31,.8);color:var(--ivory);font-size:20px;cursor:pointer}
-.nav button:disabled{opacity:.25;cursor:default}
-.nav span{font-size:12px;letter-spacing:.1em;color:var(--mist);font-variant-numeric:tabular-nums}
-
-@media (max-height:700px){.s{padding:76px 22px 84px;gap:12px}.badge svg{width:56px;height:56px}.badge{padding:12px 10px}}
+@media (max-height:700px){.s{padding:74px 22px 82px;gap:10px}.badge svg{width:52px;height:52px}.badge{padding:10px 8px}.shelf img{height:108px}.shelf figure.one img{height:134px}.big{font-size:84px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="stage">
-  <div class="glow"></div>
+
+  <div class="world" id="world" data-s="0" aria-hidden="true">
+    <div class="halo"></div>
+    <div class="beam"></div>
+    <div class="ground"><div class="road"></div></div>
+    <div class="bld">
+      <svg viewBox="0 0 300 200">
+        <!-- trees -->
+        <circle cx="22" cy="150" r="22" fill="#262626"/><rect x="20" y="165" width="4" height="35" fill="#262626"/>
+        <circle cx="280" cy="156" r="18" fill="#262626"/><rect x="278" y="168" width="4" height="32" fill="#262626"/>
+        <!-- back block -->
+        <rect x="170" y="52" width="100" height="148" fill="#2c2c2c"/>
+        <!-- main block -->
+        <rect x="34" y="78" width="232" height="122" fill="#3a3a3a"/>
+        <rect x="34" y="78" width="232" height="6" fill="#4a4a4a"/>
+        <!-- sign board -->
+        <rect x="52" y="34" width="196" height="38" rx="4" fill="#ffffff"/>
+        <path d="M66 46h7l5 14h-7zM76 46h7l5 14h-7z" fill="#FF5C39"/>
+        <text x="158" y="50" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#333">Sample Wellness</text>
+        <text x="158" y="64" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#333">Center</text>
+        <rect x="100" y="72" width="4" height="8" fill="#555"/><rect x="196" y="72" width="4" height="8" fill="#555"/>
+        <!-- upper windows on back block -->
+        <rect class="win" style="--d:900" x="184" y="62" width="20" height="10" rx="1.5"/>
+        <rect class="win" style="--d:1050" x="212" y="62" width="20" height="10" rx="1.5"/>
+        <rect class="win" style="--d:1200" x="240" y="62" width="20" height="10" rx="1.5"/>
+        <!-- windows -->
+        <rect class="win" style="--d:150" x="48" y="98" width="38" height="30" rx="2"/>
+        <rect class="win" style="--d:300" x="94" y="98" width="38" height="30" rx="2"/>
+        <rect class="win" style="--d:450" x="168" y="98" width="38" height="30" rx="2"/>
+        <rect class="win" style="--d:600" x="214" y="98" width="38" height="30" rx="2"/>
+        <rect class="win" style="--d:750" x="48" y="150" width="38" height="30" rx="2"/>
+        <rect class="win" style="--d:1350" x="214" y="150" width="38" height="30" rx="2"/>
+        <!-- coral awning, like the band on the bottle -->
+        <rect x="34" y="136" width="232" height="8" fill="#FF5C39"/>
+        <!-- door -->
+        <rect class="win" style="--d:0" x="132" y="150" width="36" height="50" rx="2"/>
+        <rect x="149" y="150" width="2" height="50" fill="#3a3a3a"/>
+        <rect x="124" y="198" width="52" height="2" fill="#6a6a6a"/>
+      </svg>
+    </div>
+  </div>
+
   <div class="top">
     <div class="segs" id="segs"></div>
     <div class="bar"><span>2026 Year in Review</span><span class="demo">Demo numbers</span></div>
@@ -137,119 +201,115 @@ body{background:#050A08;color:var(--ivory);font-family:var(--body);display:flex;
   <div class="reel" id="reel" tabindex="0" aria-label="Year in review, eight screens">
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:14px">
+      <div class="head">
         <p class="eyebrow">Sample Wellness Center</p>
-        <h2><em>Dr. Sample,</em> we looked at your whole year. <em>Here it is.</em></h2>
-      </div>
-      <div class="fill">
-        <svg viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
-          <g class="seal" fill="none" stroke-linecap="round">
-            <circle cx="120" cy="120" r="108" stroke="#24423A" stroke-width="1"/>
-            <circle cx="120" cy="120" r="96" stroke="#2BC492" stroke-width="2" stroke-dasharray="2 12"/>
-            <circle cx="120" cy="120" r="80" stroke="#EF9F27" stroke-width="1.5" stroke-dasharray="120 383"/>
-          </g>
-          <text x="120" y="116" text-anchor="middle" fill="#F1EFE8" font-family="Cormorant Garamond,Georgia,serif" font-size="64" font-weight="600">2026</text>
-          <text x="120" y="142" text-anchor="middle" fill="#9DB0A8" font-family="Inter,sans-serif" font-size="11" letter-spacing="3">YOUR PRACTICE</text>
-        </svg>
+        <h2><em>Dr. Sample,</em> buckle up. We're heading back through <em>your 2026.</em></h2>
       </div>
       <p class="hint">Tap to continue</p>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:10px">
-        <p class="eyebrow">People you supported</p>
+      <div class="head">
+        <p class="eyebrow">Through your front door</p>
         <div class="big" data-count="412">412</div>
         <p class="unit">patients on a protocol this year</p>
+        <p class="note">Every light in the building was on for them.</p>
       </div>
-      <div class="fill"><div class="dots" id="dots" aria-hidden="true"></div></div>
-      <p class="note">Every dot is one person who walked out of your office with a plan.</p>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:10px">
+      <div class="head">
         <p class="eyebrow">What left your shelf</p>
         <div class="big" data-count="1860">1,860</div>
         <p class="unit">bottles</p>
       </div>
       <div class="fill">
         <svg viewBox="0 0 300 250" width="300" height="250" role="img" aria-label="Your bottles stacked reach 775 feet. The Westin Peachtree Plaza is 723 feet.">
-          <line x1="20" y1="226" x2="280" y2="226" stroke="#24423A"/>
-          <rect class="tw" x="52" y="26" width="76" height="200" rx="4" fill="#2BC492"/>
-          <rect class="tw b" x="172" y="39.4" width="76" height="186.6" rx="4" fill="#24423A"/>
-          <text x="90" y="18" text-anchor="middle" fill="#F1EFE8" font-family="Cormorant Garamond,Georgia,serif" font-size="24" font-weight="600">775 ft</text>
-          <text x="210" y="31" text-anchor="middle" fill="#9DB0A8" font-family="Cormorant Garamond,Georgia,serif" font-size="24" font-weight="600">723 ft</text>
-          <text x="90" y="244" text-anchor="middle" fill="#F1EFE8" font-family="Inter,sans-serif" font-size="11">Your bottles, stacked</text>
-          <text x="210" y="244" text-anchor="middle" fill="#9DB0A8" font-family="Inter,sans-serif" font-size="11">Westin Peachtree Plaza</text>
+          <defs>
+            <pattern id="stack" width="38" height="20" patternUnits="userSpaceOnUse">
+              <rect width="38" height="20" fill="#fff"/><rect y="15" width="38" height="3" fill="#FF5C39"/><rect y="19" width="38" height="1" fill="#cfcfcf"/>
+            </pattern>
+          </defs>
+          <line x1="20" y1="226" x2="280" y2="226" stroke="#454545"/>
+          <rect class="tw" x="71" y="26" width="38" height="200" rx="3" fill="url(#stack)"/>
+          <rect class="tw b" x="180" y="39.4" width="60" height="186.6" rx="30 30 0 0" fill="#454545"/>
+          <text x="90" y="17" text-anchor="middle" fill="#fff" font-family="Figtree,sans-serif" font-size="20" font-weight="700">775 ft</text>
+          <text x="210" y="30" text-anchor="middle" fill="#B4B4B4" font-family="Figtree,sans-serif" font-size="20" font-weight="700">723 ft</text>
+          <text x="90" y="244" text-anchor="middle" fill="#fff" font-family="Figtree,sans-serif" font-size="11">Your bottles, stacked</text>
+          <text x="210" y="244" text-anchor="middle" fill="#B4B4B4" font-family="Figtree,sans-serif" font-size="11">Westin Peachtree Plaza</text>
         </svg>
       </div>
-      <h2 style="font-size:26px">Stack them up and they stand <em>taller than the Westin downtown.</em></h2>
+      <h2 style="font-size:24px">Stack them up and they stand <em>taller than the Westin downtown.</em></h2>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:14px">
+      <div class="head">
         <p class="eyebrow">Where you stand</p>
         <h2>You supported more patients than <em>94% of practices in Georgia.</em></h2>
       </div>
-      <div class="fill">
-        <svg viewBox="0 0 220 220" width="230" height="230" role="img" aria-label="94th percentile">
-          <circle cx="110" cy="110" r="90" fill="none" stroke="#24423A" stroke-width="10"/>
-          <circle class="ring" cx="110" cy="110" r="90" fill="none" stroke="#EF9F27" stroke-width="10" stroke-linecap="round" transform="rotate(-90 110 110)"/>
-          <text x="110" y="122" text-anchor="middle" fill="#F1EFE8" font-family="Cormorant Garamond,Georgia,serif" font-size="68" font-weight="600"><tspan data-count="94">94</tspan><tspan font-size="34">%</tspan></text>
-          <text x="110" y="148" text-anchor="middle" fill="#EF9F27" font-family="Inter,sans-serif" font-size="11" letter-spacing="2">TOP 6% IN GEORGIA</text>
+      <div class="fill topped">
+        <svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="94th percentile">
+          <circle cx="100" cy="100" r="80" fill="#1B1B1B" stroke="#454545" stroke-width="10"/>
+          <circle class="ring" cx="100" cy="100" r="80" fill="none" stroke="#FF5C39" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+          <text x="100" y="112" text-anchor="middle" fill="#fff" font-family="Figtree,sans-serif" font-size="58" font-weight="700" letter-spacing="-2"><tspan data-count="94">94</tspan><tspan font-size="30">%</tspan></text>
+          <text x="100" y="134" text-anchor="middle" fill="#FF5C39" font-family="Figtree,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5">TOP 6% IN GEORGIA</text>
         </svg>
       </div>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:14px">
-        <p class="eyebrow">Your go-to formulas</p>
+      <div class="head">
+        <p class="eyebrow">On your shelf</p>
         <h2>Three formulas did <em>the heavy lifting.</em></h2>
       </div>
       <div class="fill">
-        <div class="bars">
-          <div class="row"><div class="lab"><span>Omega Pure<span class="tag">Your #1</span></span><b data-count="318">318</b></div><div class="track"><u style="--w:100%"></u></div></div>
-          <div class="row"><div class="lab"><span>D3 5000 with K2</span><b data-count="276">276</b></div><div class="track"><u style="--w:86.8%"></u></div></div>
-          <div class="row"><div class="lab"><span>Magnesium Glycinate</span><b data-count="241">241</b></div><div class="track"><u style="--w:75.8%"></u></div></div>
+        <div class="shelf">
+          <figure><img src="assets/d3-5000-with-k2.png" alt="D3 5000 with K2 bottle"><b data-count="276">276</b><figcaption>D3 5000 with K2</figcaption></figure>
+          <figure class="one"><span class="tag">Your #1</span><img src="assets/omega-pure-epa-dha-600.png" alt="Omega Pure EPA-DHA 600 bottle"><b data-count="318">318</b><figcaption>Omega Pure EPA-DHA 600</figcaption></figure>
+          <figure><img src="assets/magnesium-glycinate.png" alt="Magnesium Glycinate bottle"><b data-count="241">241</b><figcaption>Magnesium Glycinate</figcaption></figure>
         </div>
       </div>
       <p class="note">Bottles ordered in 2026.</p>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:10px">
+      <div class="head">
         <p class="eyebrow">Your streak</p>
-        <div class="big"><span data-count="12">12</span><span style="font-size:.42em;color:var(--mist)"> for 12</span></div>
+        <div class="big"><span data-count="12">12</span><span style="font-size:.4em;color:var(--mist);letter-spacing:-.02em"> for 12</span></div>
         <p class="unit">months with an order</p>
       </div>
-      <div class="fill"><div class="months" id="months" aria-hidden="true"></div></div>
+      <div class="months" id="months" aria-hidden="true"></div>
       <p class="note">Not one month missed. Your patients never hit an empty shelf.</p>
     </section>
 
     <section class="s">
-      <div class="rise" style="display:flex;flex-direction:column;gap:14px">
+      <div class="head">
         <p class="eyebrow">Unlocked in 2026</p>
         <h2>You earned <em>four new badges.</em></h2>
       </div>
-      <div class="fill"><div class="badges" id="badges"></div></div>
+      <div class="fill topped"><div class="badges" id="badges"></div></div>
     </section>
 
     <section class="s" id="last" style="cursor:default">
-      <div class="rise" style="display:flex;flex-direction:column;gap:14px">
+      <div class="head">
         <p class="eyebrow">Your 2026, on one card</p>
-        <div class="card">
-          <div class="grid">
-            <div><span>Patients</span><b>412</b></div>
-            <div><span>Bottles</span><b>1,860</b></div>
-            <div><span>Georgia rank</span><b style="color:var(--gold)">Top 6%</b></div>
-            <div><span>Order streak</span><b>12 / 12</b></div>
+        <div class="label">
+          <div class="in">
+            <img src="assets/nutridyn-logo-2026.png" alt="NutriDyn">
+            <div class="grid">
+              <div><span>Patients</span><b>412</b></div>
+              <div><span>Bottles</span><b>1,860</b></div>
+              <div><span>Georgia rank</span><b style="color:var(--coral)">Top 6%</b></div>
+              <div><span>Order streak</span><b>12 / 12</b></div>
+            </div>
+            <div class="mini" id="mini" aria-label="Four badges earned"></div>
           </div>
-          <div class="mini" id="mini" aria-label="Four badges earned"></div>
+          <div class="band">Sample Wellness Center · 2026</div>
         </div>
-        <h2 style="font-size:26px">Now let's plan <em>your 2027</em> together.</h2>
-        <button class="cta" id="book" type="button">Book your 2027 review</button>
+        <button class="cta" id="report" type="button">Open your full 2026 report</button>
+        <button class="cta two" id="book" type="button">Book your 2027 review</button>
         <p class="said" id="said" aria-live="polite"></p>
         <p class="sign"><b>Asher Allen, MS</b> · NutriDyn</p>
-        <button class="again" id="again" type="button">Watch it again</button>
       </div>
     </section>
   </div>
@@ -263,25 +323,21 @@ body{background:#050A08;color:var(--ivory);font-family:var(--body);display:flex;
 
 <script>
 (function(){
-  var reel=document.getElementById('reel'), slides=[].slice.call(reel.children), n=slides.length, cur=-1;
+  var reel=document.getElementById('reel'), world=document.getElementById('world'), slides=[].slice.call(reel.children), n=slides.length, cur=-1;
   var segs=document.getElementById('segs'), prev=document.getElementById('prev'), next=document.getElementById('next'), count=document.getElementById('count');
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   slides.forEach(function(){segs.appendChild(document.createElement('i')).appendChild(document.createElement('b'))});
 
-  // 412 dots, 12 months
-  var dots=document.getElementById('dots'), h='';
-  for(var i=0;i<412;i++)h+='<i style="--d:'+Math.round(i*3.2)+'"></i>';
-  dots.innerHTML=h;
   document.getElementById('months').innerHTML='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map(function(m,i){return '<span style="--d:'+(i*110)+'">'+m+'</span>'}).join('');
 
   // badges: one shared medal shape, a different mark inside each
   var marks={
-    five:'<text x="36" y="46" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="30" font-weight="600" fill="#2A1900">5</text>',
-    streak:'<path d="M38 16 24 40h10l-3 16 16-25H37z" fill="#2A1900"/>',
-    host:'<path d="M22 44c0-9 6-15 14-15s14 6 14 15zM19 47h34v3H19zM34 24h4v5h-4z" fill="#2A1900"/>',
-    launch:'<path d="M36 16c7 5 10 13 8 23l5 6-8 1-2 6h-6l-2-6-8-1 5-6c-2-10 1-18 8-23zm0 12a4 4 0 100 8 4 4 0 000-8z" fill="#2A1900" fill-rule="evenodd"/>'
+    five:'<text x="36" y="46" text-anchor="middle" font-family="Figtree,sans-serif" font-size="28" font-weight="700" fill="#333">5</text>',
+    streak:'<path d="M38 16 24 40h10l-3 16 16-25H37z" fill="#333"/>',
+    host:'<path d="M22 44c0-9 6-15 14-15s14 6 14 15zM19 47h34v3H19zM34 24h4v5h-4z" fill="#333"/>',
+    launch:'<path d="M36 16c7 5 10 13 8 23l5 6-8 1-2 6h-6l-2-6-8-1 5-6c-2-10 1-18 8-23zm0 12a4 4 0 100 8 4 4 0 000-8z" fill="#333" fill-rule="evenodd"/>'
   };
-  function medal(k){return '<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 3l8 6 10-1 3 10 9 5-4 9 4 9-9 5-3 10-10-1-8 6-8-6-10 1-3-10-9-5 4-9-4-9 9-5 3-10 10 1z" fill="#EF9F27"/><circle cx="36" cy="36" r="23" fill="#F6C56B"/>'+marks[k]+'</svg>'}
+  function medal(k){return '<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 3l8 6 10-1 3 10 9 5-4 9 4 9-9 5-3 10-10-1-8 6-8-6-10 1-3-10-9-5 4-9-4-9 9-5 3-10 10 1z" fill="#FF5C39"/><circle cx="36" cy="36" r="23" fill="#fff"/>'+marks[k]+'</svg>'}
   var list=[['five','5-Year Partner'],['streak','12-Month Streak'],['host','Lunch and Learn Host'],['launch','New Protocol Launched']];
   document.getElementById('badges').innerHTML=list.map(function(b,i){return '<div class="badge" style="--d:'+(250+i*450)+'">'+medal(b[0])+'<span>'+b[1]+'</span></div>'}).join('');
   document.getElementById('mini').innerHTML=list.map(function(b){return medal(b[0])}).join('');
@@ -296,6 +352,9 @@ body{background:#050A08;color:var(--ivory);font-family:var(--body);display:flex;
   }
   function show(i){
     if(i===cur)return; cur=i;
+    world.dataset.s=i;
+    world.classList.remove('lit');
+    if(i===1&&!still){void world.offsetWidth;world.classList.add('lit')}
     slides.forEach(function(s,k){s.classList.toggle('play',k===i&&!still)});
     [].forEach.call(segs.children,function(s,k){s.classList.toggle('done',k<=i)});
     prev.disabled=i===0; next.disabled=i===n-1; count.textContent=(i+1)+' / '+n;
@@ -315,10 +374,9 @@ body{background:#050A08;color:var(--ivory);font-family:var(--body);display:flex;
     var r=reel.getBoundingClientRect();
     go((e.clientX-r.left)<r.width*.28?cur-1:cur+1);
   });
-  document.getElementById('book').onclick=function(){
-    document.getElementById('said').textContent='Demo only. In the real version this button opens the calendar so the doctor can pick a time for their 2027 review.';
-  };
-  document.getElementById('again').onclick=function(){go(0)};
+  var said=document.getElementById('said');
+  document.getElementById('report').onclick=function(){said.textContent='Demo only. In the real version this opens the doctor\u2019s full 2026 report.'};
+  document.getElementById('book').onclick=function(){said.textContent='Demo only. In the real version this opens the calendar so the doctor can pick a time.'};
   show(0);
 })();
 </script>
