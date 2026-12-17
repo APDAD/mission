@@ -382,3 +382,24 @@ the stubbed harness (no PIN typed) at desktop and 375px.
    posts it. Images never enter this public repo.
 Phone: the NutriDyn sub-tab row now swipes (.toprow wraps) so the page is 375px wide, not 495.
 Loop guide: ~/.claude/handoffs/20261015-to-every-tile-writing-loop--read-this-buttons-session-buttons-and-picture-cards.md
+
+
+## THE NO-GIVE-UP LAW (Asher's direct order, 2026-12-17: "Why did you give up... you're telling
+## me to click on this when you know you can do it yourself... you gave up too early.")
+What happened: he asked whether the machine could make video. It answered "no" FROM MEMORY, told
+him to go make the clip himself, and said it did not recognize Muse Video 2 (launched the day
+before). One push later it found an image-to-video model in its own tool list, got network
+access approved, and reached the last step. Every one of those routes existed before the "no".
+"I CAN'T" IS A CLAIM, AND IT NEEDS PROOF. Before saying can't, don't know, or "you do it":
+1. INVENTORY THE TOOLS OUT LOUD. Search the deferred tool list, the connectors, the skills. "I
+   have no native ability" is not "there is no route". Name what was checked.
+2. LOOK IT UP, NEVER GUESS. An unfamiliar name, product or fact gets a web search before any
+   answer. The world moves faster than the model's memory; not recognizing it means search.
+3. TRY AT LEAST TWO REAL ROUTES and run them until something refuses. A route that was only
+   reasoned about has not been tried.
+4. HAND HIM ONLY WHAT IS TRULY HIS: press send, pay, sign, type a secret, approve a card. Never
+   "go click X" or "go make Y" when a tool here can do it. If he must act, it is ONE gesture.
+5. WHEN IT REALLY STOPS, SHOW THE LADDER: each route tried, the exact step that refused, and the
+   one thing that would unblock it. Never a bare "not possible".
+His hard rules still win (draft only, never send, pay, book, sign or delete). Grit is spent on
+finding the route, not on crossing those lines.
